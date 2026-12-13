@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapping When Double Rounding Goes Wrong in a Toy Binade</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Mapping When Double Rounding Goes Wrong in a Toy Binade</h1>
+<p>A toy sweep that counts how often rounding first to p plus k bits and then to p bits disagrees with rounding once, for several rounding mode pairs, on random values and on all exact products of two 8-bit significands.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Saiki et al., When Double Rounding is Correct (arXiv:2610.09005).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>Toy illustration on synthetic data. Values live in one binade [1, 2] on a 60-bit integer grid. For a target precision of 8 bits, the code rounds each value directly, and also rounds it first to 8 + k bits and then to 8 bits, for k from 0 to 12. It counts mismatches for four mode pairs (RNE then RNE, round-to-odd then RNE, RNE then truncate, truncate then truncate) on 200,000 seeded random values. A second panel enumerates all 16,384 exact products of two 8-bit significands, where the intermediate format contains every exact result once k reaches 8. A self-check compares the integer rounding code with an exact Fraction reference. Outputs are results/results.json and results/figure.png.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Target precision (bits)</td><td>8</td></tr><tr><td>Number of random synthetic values</td><td>200000</td></tr><tr><td>Number of exact 8-bit products checked</td><td>16384</td></tr><tr><td>Nearest even twice, mismatch rate, 2 extra bits</td><td>0.12499</td></tr><tr><td>Nearest even twice, mismatch rate, 12 extra bits</td><td>0.000125</td></tr><tr><td>Nearest even then truncate, mismatch rate, 2 extra bits</td><td>0.126055</td></tr><tr><td>Truncate twice, highest mismatch rate</td><td>0.0</td></tr><tr><td>Odd then nearest even, zero from (extra bits)</td><td>2</td></tr><tr><td>Nearest even twice, zero from (extra bits, -1 = never)</td><td>-1</td></tr><tr><td>Products, nearest even twice, rate at 4 extra bits</td><td>0.02887</td></tr><tr><td>Products, nearest even twice, zero from (extra bits)</td><td>8</td></tr><tr><td>Mismatches against exact reference (count)</td><td>0</td></tr></table>
+<ul><li>In this toy run, rounding to odd first and then to nearest even gave the same answer as direct 8-bit rounding on all 200000 random values once the intermediate format had 2 extra bits.</li><li>Rounding to nearest even twice kept producing some mismatches across the whole sweep. The rate fell from 0.12499 at 2 extra bits to 0.000125 at 12 extra bits, but it never reached zero.</li><li>Rounding to nearest even and then truncating behaved in a similar way, with a mismatch rate of 0.126055 at 2 extra bits. Truncating twice never gave a mismatch at any setting (maximum rate 0.0).</li><li>For all 16384 exact products of two 8-bit significands, rounding to nearest even twice mismatched at a rate of 0.02887 with 4 extra bits. Mismatches stopped from 8 extra bits on, which is where the intermediate format can hold every exact product.</li><li>A self-check compared the integer rounding code with an exact fraction reference and found 0 mismatches.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy illustration on synthetic data that the code generates. It uses one random seed, one binade and one target precision of 8 bits.</li><li>It does not use the paper&#x27;s data and is not a test of the paper&#x27;s method or results. The sweep only goes up to 12 extra bits.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>How many intermediate bits each operation really needs on tiny formats</strong>. On tiny formats where every input can be enumerated, what is the smallest intermediate precision that makes double rounding correct for each operation and rounding mode pair, and how close is it to what a generic format containment check predicts?</p>
+<ol><li>Week 1: extend the toy to small floating-point formats with exponent range, subnormals and a maximum value, plus a few fixed-point formats.</li><li>Week 2: enumerate all input pairs for add, multiply, divide and fused multiply-add on formats up to 8 bits, across rounding mode pairs.</li><li>Week 3: record the minimum safe intermediate precision per case and compare it with the containment-based condition described in the paper.</li><li>Week 4: write a short table of agreements and gaps, and package the enumerator as a small regression test.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/double-rounding-mismatch-map-9005">https://github.com/aarushkandukoori/double-rounding-mismatch-map-9005</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>

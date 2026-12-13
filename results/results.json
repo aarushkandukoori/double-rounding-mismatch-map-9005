@@ -1,0 +1,14 @@
+{
+  "p_target": 8,
+  "n_random": 200000,
+  "n_products": 16384,
+  "rand_rne_rne_k2": 0.12499,
+  "rand_rne_rne_k12": 0.000125,
+  "rand_rne_rtz_k2": 0.126055,
+  "rand_rtz_rtz_max": 0.0,
+  "rand_rto_rne_zero_from_k": 2,
+  "rand_rne_rne_zero_from_k": -1,
+  "prod_rne_rne_k4": 0.02887,
+  "prod_rne_rne_zero_from_k": 8,
+  "ref_check_mismatches": 0
+}
